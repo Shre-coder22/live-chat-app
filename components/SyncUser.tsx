@@ -1,0 +1,24 @@
+"use client";
+
+import { useEffect } from "react";
+import { useUser } from "@clerk/nextjs";
+import { useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+
+export default function SyncUser() {
+  const { user } = useUser();
+  const createUser = useMutation(api.users.createUser);
+
+  useEffect(() => {
+    if (!user) return;
+
+    createUser({
+      clerkId: user.id,
+      name: user.fullName || "",
+      email: user.primaryEmailAddress?.emailAddress || "",
+      image: user.imageUrl,
+    });
+  }, [user, createUser]);
+
+  return null;
+}
